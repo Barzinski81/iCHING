@@ -1,0 +1,31 @@
+namespace Quantum.IChing {
+    open Microsoft.Quantum.Intrinsic;
+    open Microsoft.Quantum.Measurement;
+    open Microsoft.Quantum.Diagnostics;
+
+    @EntryPoint()
+    operation GetIChingReading() : Int {
+        // Create an array to store the 6 bits representing the hexagram
+        mutable bitValues = Repeated(0, 6);
+
+        use qubits = Qubit[6];
+        // Put each qubit into superposition and measure
+        for i in 0..5 {
+            H(qubits[i]);
+            let result = M(qubits[i]);
+            let bit = result == One ? 1 | 0;
+            set bitValues w/= i <- bit;
+        }
+
+        ResetAll(qubits);
+
+        // Convert the bits (bitValues[0] is bottom line) to integer
+        mutable hexagramNumber = 0;
+        for i in 0..5 {
+            set hexagramNumber = hexagramNumber + bitValues[i] * (1 <<< i);
+        }
+
+        // Return a number from 1 to 64
+        return hexagramNumber + 1;
+    }
+}
